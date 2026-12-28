@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Comic Studio</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+:root{--bg:#f4f0fa;--card:#fff;--ink:#17112b;--mute:#6a5f86;--line:#17112b;--acc:#ff3d81;--accink:#17112b;--glow:rgba(255,61,129,.65);--sheet:#faf7ff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c0a16;--card:#17132a;--ink:#f6f2ff;--mute:#9d92bd;--line:#3d3366;--acc:#ff3d81;--accink:#17112b;--glow:rgba(255,61,129,.6);--sheet:#120f20}}
+:root[data-theme="dark"]{--bg:#0c0a16;--card:#17132a;--ink:#f6f2ff;--mute:#9d92bd;--line:#3d3366;--acc:#ff3d81;--accink:#17112b;--glow:rgba(255,61,129,.6);--sheet:#120f20}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:150px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:12px 14px 8px;border-bottom:2px solid var(--line)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font:400 34px/1 Bangers,Impact,sans-serif;letter-spacing:.04em;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+.btn{border:2px solid var(--line);background:var(--card);border-radius:6px;padding:8px 12px;font-weight:700;cursor:pointer;box-shadow:2px 2px 0 var(--line)}
+.btn:active{transform:translate(2px,2px);box-shadow:none}
+.btn.on,.btn.pri{background:var(--acc);color:var(--accink)}
+.btn.dng{background:#d33f3f;color:#fff}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.card:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#q{width:100%;margin-top:10px;padding:10px 12px;border:2px solid var(--line);border-radius:6px;background:var(--card)}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding-bottom:4px}
+.chip{flex:none;border:2px solid var(--line);background:var(--card);border-radius:20px;padding:4px 12px;cursor:pointer;font-size:14px}
+.chip.on{background:var(--acc);color:var(--accink);font-weight:700}
+#castbar{display:none;margin-top:10px;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+#castbar.on{display:flex}
+#castbar input{flex:1;min-width:0;padding:6px 8px;border:2px solid var(--line);border-radius:6px;background:var(--card)}
+main{padding:6px 14px}
+.let{font:400 26px/1 Bangers,Impact,sans-serif;letter-spacing:.05em;margin:18px 0 8px;color:var(--mute)}
+.card{display:flex;align-items:center;gap:12px;background:var(--card);border:2px solid var(--line);border-radius:6px;padding:10px;margin-bottom:10px;box-shadow:3px 3px 0 var(--line);cursor:pointer;transition:filter .25s,opacity .25s,box-shadow .25s}
+.card.in{box-shadow:0 0 0 2px var(--acc),0 0 20px var(--glow)}
+.card.out{filter:grayscale(1);opacity:.4}
+.av{flex:none;width:54px;height:54px;border:2px solid var(--line);border-radius:6px;background:var(--bg);display:grid;place-items:center;font:400 28px Bangers,Impact,sans-serif;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.inf{flex:1;min-width:0}
+.inf b{display:block;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px;font-size:13px}
+.mu{color:var(--mute)}
+.b{border:2px solid var(--line);border-radius:4px;padding:0 6px;font-size:12px;font-weight:700;background:var(--bg)}
+.s-active{background:#2e9e5b;color:#fff;border-color:#2e9e5b}.s-debuts{background:#3b82f6;color:#fff;border-color:#3b82f6}
+.s-retired{background:#b8913a;color:#fff;border-color:#b8913a}.s-outofpicture{background:#7d7d92;color:#fff;border-color:#7d7d92}
+.s-dead{background:#c0392b;color:#fff;border-color:#c0392b}
+.auto{background:var(--acc);color:var(--accink);border-color:var(--accink)}
+.ck{font-size:24px;color:var(--acc);-webkit-text-stroke:1px var(--line)}
+.empty{text-align:center;color:var(--mute);padding:40px 0}
+#fab{position:fixed;right:16px;bottom:calc(72px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;z-index:6}
+#ov{position:fixed;inset:0;background:rgba(5,8,25,.6);display:none;z-index:20}
+#ov.on{display:block}
+#sheet{position:absolute;left:0;right:0;bottom:0;max-height:92%;overflow-y:auto;background:var(--sheet);border-top:3px solid var(--line);border-radius:14px 14px 0 0;padding:16px 14px calc(20px + env(safe-area-inset-bottom,0px))}
+.row{display:grid;gap:4px;margin-bottom:12px}
+.row label{font-size:14px;font-weight:700}
+.row input,.row select,.row textarea{width:100%;padding:9px 10px;border:2px solid var(--line);border-radius:6px;background:var(--card)}
+.row textarea{min-height:70px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;padding-bottom:4px}
+.img{width:100%;aspect-ratio:3/4;max-height:300px;border:2px dashed var(--line);border-radius:6px;background:var(--bg);display:grid;place-items:center;color:var(--mute);overflow:hidden;cursor:pointer;margin-bottom:10px}
+.img img{width:100%;height:100%;object-fit:contain}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+details{border:2px solid var(--line);border-radius:6px;background:var(--card);margin-bottom:10px}
+summary{padding:10px 12px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";margin-left:auto;font-size:20px;color:var(--mute)}
+details[open]>summary::after{content:"−"}
+details>textarea,details>input{display:block;width:calc(100% - 24px);margin:0 12px 12px;padding:9px 10px;border:2px solid var(--line);border-radius:6px;background:var(--bg)}
+details>textarea{min-height:90px;resize:vertical}
+details>.btn{margin:0 12px 12px}
+.hint{margin:0 12px 8px;font-size:13px;color:var(--mute)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--acc);border:1px solid var(--line)}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;margin-bottom:12px}
+.chk input{width:20px;height:20px}
+.hist{margin:0 0 12px;padding-left:18px;color:var(--mute);font-size:14px}
+h2{font:400 26px/1 Bangers,Impact,sans-serif;letter-spacing:.04em;margin:0 0 12px}
+#toast{position:fixed;left:50%;bottom:calc(130px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:6px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
+#toast.on{opacity:1}
+body[data-v='studio'] header,body[data-v='studio'] main,body[data-v='studio'] #fab,body[data-v='world'] header,body[data-v='world'] main,body[data-v='world'] #fab{display:none}
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:7;display:flex;background:var(--bg);border-top:2px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+#tabs button{flex:1;padding:14px;border:0;background:none;font-weight:700;cursor:pointer;color:var(--mute)}
+#tabs button.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--acc)}
+#studio,#world{padding:12px 14px 140px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.pn{position:relative;border:2px solid var(--line);border-radius:4px;background:var(--card);overflow:hidden;cursor:pointer;box-shadow:3px 3px 0 var(--line);aspect-ratio:1/1}
+.pn.wide{grid-column:span 2;aspect-ratio:16/9}.pn.tall{aspect-ratio:3/4}
+.pn img{width:100%;height:100%;object-fit:cover;display:block}
+.sb{width:100%;height:100%;display:grid;place-items:center;text-align:center;padding:8px;font-size:13px;color:var(--mute);background:repeating-linear-gradient(45deg,transparent 0 8px,var(--bg) 8px 16px)}
+.num{position:absolute;left:6px;top:6px;z-index:2;background:var(--acc);color:var(--accink);font:400 16px Bangers,Impact,sans-serif;padding:0 7px;border-radius:3px}
+.bb{position:absolute;z-index:1;font-size:11px;line-height:1.2;padding:4px 7px;background:#fff;color:#121a3a;border:2px solid #121a3a;border-radius:14px;touch-action:none;cursor:grab;word-break:break-word}
+.bb.thought{border-style:dashed;border-radius:50%/60%}
+.bb.caption{background:#ffd23f;border-radius:2px}
+.bb.sfx{background:none;border:0;font:400 22px Bangers,Impact,sans-serif;color:#ffd23f;-webkit-text-stroke:1px #121a3a}
+.pv{position:relative;border:2px solid var(--line);border-radius:4px;background:var(--bg);overflow:hidden;margin-bottom:12px;aspect-ratio:1/1}
+.pv.wide{aspect-ratio:16/9}.pv.tall{aspect-ratio:3/4;width:min(100%,315px);margin-inline:auto;margin-bottom:12px}
+.grid.scroll{grid-template-columns:1fr;max-width:480px;margin-inline:auto;gap:0}
+.grid.scroll .pn{box-shadow:none;border-radius:0;border-inline:0;grid-column:auto;aspect-ratio:auto;min-height:220px}
+.grid.scroll .pn.wide{aspect-ratio:16/9}.grid.scroll .pn.tall{aspect-ratio:3/4}.grid.scroll .pn.square{aspect-ratio:1/1}
+.flag{border-left:4px solid #d33f3f;background:var(--card);padding:6px 10px;margin:6px 0;font-size:14px}
+.bl{border:2px solid var(--line);border-radius:6px;padding:8px;margin-bottom:8px;background:var(--card);display:grid;gap:6px}
+.bl input,.bl select{width:100%;padding:8px;border:2px solid var(--line);border-radius:6px;background:var(--bg)}
+.wrap{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+#ov2{position:fixed;inset:0;background:rgba(5,8,25,.6);display:none;z-index:20}
+#ov2.on{display:block}
+#sheet2{position:absolute;left:0;right:0;bottom:0;max-height:92%;overflow-y:auto;background:var(--sheet);border-top:3px solid var(--line);border-radius:14px 14px 0 0;padding:16px 14px calc(20px + env(safe-area-inset-bottom,0px))}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1>Roster</h1><button class="btn" id="castBtn">Cast view</button></div>
+  <input id="q" type="search" placeholder="Search names and aliases" aria-label="Search characters">
+  <div class="chips" id="chips"></div>
+  <div id="castbar"><span>Casting</span><input id="issue" aria-label="Issue name" readonly><span id="cnt"></span><button class="btn" id="clr">Clear</button></div>
+</header>
+<main id="list"></main>
+<section id='studio' hidden></section>
+<section id='world' hidden></section>
+<nav id='tabs'><button class='on' data-v='roster'>Roster</button><button data-v='studio'>Studio</button><button data-v='world'>World</button></nav>
+<div id="fab"><button class="btn" id="auto">Auto NPC</button><button class="btn pri" id="add">New character</button></div>
+<div id="ov"><div id="sheet" role="dialog" aria-modal="true"></div></div>
+<div id='ov2'><div id='sheet2' role='dialog' aria-modal='true'></div></div>
+<input type="file" id="file" accept="image/*" hidden>
+<input type='file' id='file2' accept='image/*' hidden>
+<div id="toast"></div>
+<script>
+async function aiCall(body,retry){const r=await fetch('/api/ai',{method:'POST',headers:{'content-type':'application/json','x-app-key':localStorage.getItem('appkey')||''},body:JSON.stringify(body)});let d={};try{d=await r.json()}catch(e){}if(r.status===401&&!retry){const k=prompt('Enter your app key');if(k){localStorage.setItem('appkey',k.trim());return aiCall(body,true)}}if(!r.ok){const e=new Error(d.error||'Request failed ('+r.status+')');e.code=r.status===401?'not_granted':r.status===429?'rate_limited':'error';throw e}return d}
+const b2d=b=>new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(f.result);f.onerror=rej;f.readAsDataURL(b)});
+const shim=async(prompt,o)=>{o=o||{};const images=await Promise.all((o.images||[]).map(b2d));const d=await aiCall({action:'text',prompt:prompt,images:images});if(o.onText)o.onText({text:d.text});return {text:d.text}};
+shim.json=async(prompt,o)=>{o=o||{};const images=await Promise.all((o.images||[]).map(b2d));const d=await aiCall({action:'json',prompt:prompt,images:images});const t=d.text,a=t.indexOf('{'),z=t.lastIndexOf('}');return JSON.parse(t.slice(a,z+1))};
+const claude={use:async()=>shim};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const SS=['active','debuts','retired','out of picture','dead'],ROLES=['lead','supporting','henchman','civilian','background'],KEY='comic-roster-v1';
+let st,q='',flt='all',castMode=false,draft=null,isNew=false,vi=0,armed=false,tt;
+function mk(name,o){return Object.assign({id:uid(),name:name,aliases:'',desc:'',abilities:'',age:'',visual:'',appearance:'',personality:'',skills:'',custom:[],status:'active',role:'supporting',origin:'manual',versions:[{id:uid(),label:'Default',notes:'',img:''}],events:[]},o||{})}
+function load(){try{const r=localStorage.getItem(KEY);if(r){st=JSON.parse(r);return}}catch(e){}
+st={issue:'Issue #1',cast:[],chars:[mk('Aria Vale',{role:'lead',desc:'Fast-talking courier turned hero.',abilities:'Kinetic bursts'}),mk('Brother Hollow',{status:'retired',desc:'Ex-monk, ex-mercenary.'}),mk('Cinder',{status:'debuts'})]}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){toast('Couldn’t save. Storage is full or blocked.')}}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)}
+function chips(){$('#chips').innerHTML=['all'].concat(SS).map(s=>`<button class="chip${flt===s?' on':''}" data-f="${s}">${s}</button>`).join('')}
+function render(){
+ const t=q.toLowerCase();
+ const L=st.chars.filter(c=>(flt==='all'||c.status===flt)&&(!t||(c.name+' '+c.aliases).toLowerCase().includes(t))).sort((a,b)=>a.name.localeCompare(b.name));
+ let h='',cur='';
+ for(const c of L){
+  const l=(c.name[0]||'#').toUpperCase();
+  if(l!==cur){cur=l;h+=`<div class="let">${esc(l)}</div>`}
+  const inC=st.cast.includes(c.id),img=c.versions[0].img;
+  h+=`<div class="card${castMode?(inC?' in':' out'):''}" data-id="${c.id}" tabindex="0"><div class="av">${img?`<img src="${img}" alt="">`:esc(l)}</div><div class="inf"><b>${esc(c.name)}</b><div class="tags"><span class="b s-${c.status.replace(/ /g,'')}">${c.status}</span>${c.origin==='auto'?'<span class="b auto">auto</span>':''}<span class="mu">${c.role}</span>${c.versions.length>1?`<span class="mu">${c.versions.length} looks</span>`:''}</div></div>${castMode?`<div class="ck">${inC?'★':'+'}</div>`:inC?'<div class="ck">★</div>':''}</div>`}
+ $('#list').innerHTML=h||'<p class="empty">No characters here yet. Tap New character to add one.</p>';
+ $('#cnt').textContent=st.cast.length+' in cast';
+ chips();
+}
+function collect(){
+ if(!draft)return;const g=id=>$('#'+id).value;
+ draft.name=g('f-name').trim();draft.aliases=g('f-alias');draft.status=g('f-status');draft.role=g('f-role');draft.desc=g('f-desc');draft.abilities=g('f-abil');draft.age=g('f-age');draft.visual=g('f-visual');draft.appearance=g('f-app');draft.personality=g('f-pers');draft.skills=g('f-skill');
+ const v=draft.versions[vi];v.label=g('f-label');v.notes=g('f-notes');v.age=g('f-vage');v.unlived=$('#f-unl').checked;(draft.custom||[]).forEach((s,i)=>{s.title=g('c-t'+i);s.text=g('c-x'+i)});document.querySelectorAll('#sheet details[data-k]').forEach(d=>{opn[d.dataset.k]=d.open});
+}
+const SEC=[['visual','Visual sheet','f-visual','visual','Short list for the art generator: hair, outfit, build, height, signature items.'],['app','Appearance','f-app','appearance',''],['pers','Personality','f-pers','personality',''],['pow','Powers and abilities','f-abil','abilities','Rules, limits, and what it looks like on the page.'],['skill','Skills','f-skill','skills',''],['back','Backstory','f-desc','desc','']];
+let opn={visual:true};
+function sec(k,t,id,val,h){return `<details data-k="${k}"${opn[k]?' open':''}><summary>${t}${val?' <span class="dot"></span>':''}</summary>${h?`<p class="hint">${h}</p>`:''}<textarea id="${id}">${esc(val)}</textarea></details>`}
+function sections(c){return SEC.map(s=>sec(s[0],s[1],s[2],c[s[3]],s[4])).join('')+(c.custom||[]).map((s,i)=>`<details data-k="c${i}"${opn['c'+i]?' open':''}><summary>${esc(s.title||'Untitled')}</summary><input id="c-t${i}" value="${esc(s.title)}" placeholder="Section title" aria-label="Section title"><textarea id="c-x${i}">${esc(s.text)}</textarea><button class="btn" data-a="rmsec" data-i="${i}">Remove section</button></details>`).join('')}
+function sheet(){
+ const c=draft,v=c.versions[vi];
+ $('#sheet').innerHTML=`<h2>${isNew?'New character':esc(c.name||'Character')}</h2>
+ <div class="tabs">${c.versions.map((x,i)=>`<button class="chip${i===vi?' on':''}" data-a="tab" data-i="${i}">${esc(x.label||'Look '+(i+1))}</button>`).join('')}<button class="chip" data-a="addv">+ look</button></div>
+ <div class="img" data-a="img">${v.img?`<img src="${v.img}" alt="Reference">`:'Tap to add a reference image'}</div>${v.img?`<div class='acts' style='margin-bottom:12px'><button class='btn' data-a='derive'>Derive visual sheet from image</button></div>`:''}
+ <div class="two"><div class="row"><label for="f-label">Look name</label><input id="f-label" value="${esc(v.label)}"></div><div class="row"><label for="f-vage">Age in this look</label><input id="f-vage" value="${esc(v.age)}" placeholder="optional"></div></div><div class="row"><label for="f-notes">Costume notes</label><input id="f-notes" value="${esc(v.notes)}"></div><label class="chk"><input type="checkbox" id="f-unl"${v.unlived?' checked':''}> Alternate or unlived version</label>
+ <div class="row"><label for="f-name">Name</label><input id="f-name" value="${esc(c.name)}"></div>
+ <div class="two"><div class="row"><label for="f-alias">Aliases</label><input id="f-alias" value="${esc(c.aliases)}"></div><div class="row"><label for="f-age">Age</label><input id="f-age" value="${esc(c.age)}" placeholder="optional"></div></div>
+ <div class="two"><div class="row"><label for="f-status">Status</label><select id="f-status">${SS.map(s=>`<option${s===c.status?' selected':''}>${s}</option>`).join('')}</select></div>
+ <div class="row"><label for="f-role">Role</label><select id="f-role">${ROLES.map(s=>`<option${s===c.role?' selected':''}>${s}</option>`).join('')}</select></div></div>
+ ${sections(c)}
+ <div class="row"><button class="btn" data-a="addsec">+ Add section</button></div>
+ ${c.events.length?`<div class="row"><label>History</label><ul class="hist">${c.events.slice().reverse().map(e=>`<li>${esc(e.s)} in ${esc(e.i)}</li>`).join('')}</ul></div>`:''}
+ <div class="acts"><button class="btn pri" data-a="save">Save</button>${c.origin==='auto'?'<button class="btn" data-a="promote">Promote to roster</button>':''}${c.versions.length>1?'<button class="btn" data-a="rmv">Remove look</button>':''}${isNew?'':`<button class="btn dng" data-a="del">${armed?'Tap again to delete':'Delete'}</button>`}<button class="btn" data-a="close">Close</button></div>`;
+}
+function openSheet(id){const c=id&&st.chars.find(x=>x.id===id);isNew=!c;draft=c?Object.assign(mk(''),JSON.parse(JSON.stringify(c))):mk('');opn={visual:true};vi=0;armed=false;sheet();$('#ov').classList.add('on')}
+function closeSheet(){$('#ov').classList.remove('on');draft=null}
+function commit(){
+ collect();if(!draft.name){toast('Give this character a name.');return}
+ if(isNew){draft.events.push({s:draft.status,i:st.issue});st.chars.push(draft)}
+ else{const i=st.chars.findIndex(x=>x.id===draft.id),o=st.chars[i];if(o.status!==draft.status)draft.events.push({s:draft.status,i:st.issue});st.chars[i]=draft}
+ save();closeSheet();render();toast('Saved')
+}
+$('#sheet').addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+ if(a==='close')return closeSheet();
+ if(a==='save')return commit();
+ collect();
+ if(a==='tab'){vi=+b.dataset.i;armed=false;sheet()}
+ else if(a==='addv'){draft.versions.push({id:uid(),label:'New look',notes:'',img:''});vi=draft.versions.length-1;sheet()}
+ else if(a==='rmv'){draft.versions.splice(vi,1);vi=0;sheet()}
+ else if(a==='img')$('#file').click();
+ else if(a==='derive'){derive();return}
+ else if(a==='addsec'){(draft.custom=draft.custom||[]).push({title:'New section',text:''});opn['c'+(draft.custom.length-1)]=true;sheet()}
+ else if(a==='rmsec'){draft.custom.splice(+b.dataset.i,1);sheet()}
+ else if(a==='promote'){draft.origin='manual';sheet();toast('Promoted. Save to keep.')}
+ else if(a==='del'){if(!armed){armed=true;sheet();return}st.chars=st.chars.filter(x=>x.id!==draft.id);st.cast=st.cast.filter(x=>x!==draft.id);save();closeSheet();render();toast('Deleted')}
+});
+$('#file').addEventListener('change',e=>{
+ const f=e.target.files[0];if(!f||!draft)return;const r=new FileReader();
+ r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,480/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);collect();draft.versions[vi].img=c.toDataURL('image/jpeg',.75);sheet()};im.src=r.result};
+ r.readAsDataURL(f);e.target.value=''
+});
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeSheet()});
+$('#list').addEventListener('click',e=>{
+ const c=e.target.closest('.card');if(!c)return;const id=c.dataset.id;
+ if(castMode){const i=st.cast.indexOf(id);i<0?st.cast.push(id):st.cast.splice(i,1);save();render()}else openSheet(id)
+});
+$('#list').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('card')){e.preventDefault();e.target.click()}});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){flt=b.dataset.f;render()}});
+$('#q').addEventListener('input',e=>{q=e.target.value;render()});
+$('#castBtn').addEventListener('click',()=>{castMode=!castMode;$('#castBtn').classList.toggle('on',castMode);$('#castBtn').textContent=castMode?'Done casting':'Cast view';$('#castbar').classList.toggle('on',castMode);render()});
+$('#issue').addEventListener('input',e=>{st.issue=e.target.value;save()});
+$('#clr').addEventListener('click',()=>{st.cast=[];save();render()});
+$('#add').addEventListener('click',()=>openSheet());
+$('#auto').addEventListener('click',()=>{
+ const F=['Vex','Brant','Kori','Dutch','Mara','Sully','Nix','Tobias'],L=['Rook','Mallory','Voss','Pike','Dray','Quill','Hart','Slate'],R=['henchman','civilian','background'];
+ const c=mk(F[Math.random()*F.length|0]+' '+L[Math.random()*L.length|0],{origin:'auto',role:R[Math.random()*R.length|0],desc:'Auto-generated one-off. Promote to keep.'});
+ c.events.push({s:'active',i:st.issue});st.chars.push(c);save();render();toast('Added '+c.name)
+});
+const SIZES=['wide','square','tall'],CAMS=['eye level','low angle','high angle','dutch tilt','close-up','wide shot','over the shoulder'],STY=['Ink noir','Shonen manga','Seinen manga','Shojo manga','Webtoon','Western superhero','Cel-shaded anime film','Saturday-morning cartoon','Ligne claire','Painted fantasy','Retro pulp'],BT=['speech','thought','caption','sfx'];
+let cur=null,sb=false,pd=null,pi=-1,armed2=false,dg=null;
+const iss=()=>st.issues.find(x=>x.id===cur),cn=id=>{const c=st.chars.find(x=>x.id===id);return c?c.name:'Deleted character'};
+function view(v){document.body.dataset.v=v;$('#studio').hidden=v!=='studio';$('#world').hidden=v!=='world';document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));v==='studio'?sRender():v==='world'?wRender():render()}
+function flags(is){const f=[];is.panels.forEach((p,i)=>p.cast.forEach(id=>{const c=st.chars.find(x=>x.id===id);if(!c)f.push('Panel '+(i+1)+' uses a deleted character.');else if(['dead','retired','out of picture'].includes(c.status))f.push(c.name+' is marked '+c.status+' but appears in panel '+(i+1)+'.')}));return f}
+function bubble(b){return `<div class='bb ${b.type}' data-bid='${b.id}' style='left:${b.x}%;top:${b.y}%;width:${b.w}%'>${esc(b.text)}</div>`}
+function tile(p,i){const cast=p.cast.map(id=>cn(id)).join(', ');const body=sb?`<div class='sb'>${esc(p.cam)}${cast?'<br>'+esc(cast):''}${p.note?'<br>'+esc(p.note.slice(0,60)):''}</div>`:(p.img?`<img src='${p.img}' alt=''>`:`<div class='sb'>No art yet</div>`)+p.bubbles.map(bubble).join('');return `<div class='pn ${p.size}' data-i='${i}' tabindex='0'><span class='num'>${i+1}</span>${body}</div>`}
+function sRender(){const el=$('#studio');
+if(!cur){el.innerHTML=`<div class='top'><h1>Studio</h1></div><div class='row' style='margin-top:12px'><label for='sty'>Art style, locked for every panel</label><select id='sty'>${STY.map(s=>`<option${s===st.style?' selected':''}>${s}</option>`).join('')}</select></div><button class='btn pri' data-s='newiss'>New issue</button><div style='margin-top:14px'>${st.issues.map(x=>{const n=flags(x).length;return `<div class='card' data-s='open' data-id='${x.id}' tabindex='0'><div class='inf'><b>${esc(x.title||'Untitled issue')}</b><div class='tags'><span class='mu'>Issue ${x.num}, ${x.panels.length} panels</span>${n?`<span class='b s-dead'>${n} flags</span>`:''}</div></div></div>`}).join('')||`<p class='empty'>No issues yet. Start with New issue.</p>`}</div>`;return}
+const is=iss(),fl=flags(is);
+el.innerHTML=`<div class='top'><button class='btn' data-s='back'>Back</button><button class='btn${sb?' on':''}' data-s='sb'>${sb?'Storyboard on':'Storyboard'}</button><button class='btn${scrollV?' on':''}' data-s='scroll'>Scroll view</button></div><div class='row' style='margin-top:12px'><label for='it'>Issue ${is.num} title</label><input id='it' value='${esc(is.title)}'></div><div class='row'><label for='isyn'>Synopsis</label><textarea id='isyn'>${esc(is.syn||'')}</textarea></div><div class='row'><label>Cast</label><div class='wrap'>${st.chars.map(c=>`<button class='chip${is.cast.includes(c.id)?' on':''}' data-s='cast' data-id='${c.id}'>${esc(c.name)}</button>`).join('')||`<span class='mu'>Add characters in Roster first.</span>`}</div><p class='mu' style='font-size:13px'>Casting here and in Roster is the same list.</p></div>${fl.map(f=>`<div class='flag'>${esc(f)}</div>`).join('')}${fl.length?`<p class='mu' style='font-size:13px'>Warnings only. You decide what’s intentional.</p>`:''}<div class='grid${scrollV?' scroll':''}'>${is.panels.map(tile).join('')}</div><button class='btn pri' data-s='addp'>Add panel</button><button class='btn pri' data-s='genall'${allBusy?' disabled':''}>Generate all art</button><button class='btn' data-s='allp'>${allp?'Hide':'Show'} image prompts</button>${allp?`<textarea readonly style='width:100%;min-height:220px;margin-top:8px;padding:8px;border:2px solid var(--line);border-radius:6px;background:var(--card)'>${esc(is.panels.map((p,i)=>'PANEL '+(i+1)+'\n'+pPrompt(p)).join('\n\n'))}</textarea>`:''}<div class='row' style='margin-top:20px'><label for='story'>Story to panels</label><div class='two'><select id='gsel' aria-label='Genre'>${GEN.map(m=>`<option${m===genre?' selected':''}>${m}</option>`).join('')}</select><select id='bsel' aria-label='Pacing'>${BEATS.map(m=>`<option${m===beat?' selected':''}>${m}</option>`).join('')}</select></div><textarea id='story' placeholder='Paste a scene or short story. Claude splits it into panels with camera angles, cast, and dialogue.'>${esc(storyTxt)}</textarea><button class='btn pri' data-s='gen'${busy?' disabled':''}>${busy==='gen'?'Working...':'Break into panels'}</button></div><div class='row'><label for='askm'>Co-writer</label><select id='askm'>${AM.map(m=>`<option${m===askm?' selected':''}>${m}</option>`).join('')}</select><textarea id='askq' placeholder='Ask for plot help, a cinematic take, a fight, or a character backstory.'>${esc(askTxt)}</textarea><button class='btn' data-s='ask'${busy?' disabled':''}>${busy==='ask'?'Working...':'Ask Claude'}</button></div>${aout?`<div class='flag' id='aout' style='border-color:var(--acc);white-space:pre-wrap'>${esc(aout)}</div>`:''}${gmsg?`<p class='mu' style='font-size:14px'>${esc(gmsg)}</p>`:''}`}
+$('#studio').addEventListener('click',e=>{const b=e.target.closest('[data-s]'),p=e.target.closest('.pn');if(p&&!b)return pSheet(+p.dataset.i);if(!b)return;const a=b.dataset.s;
+if(a==='newiss'){const x={id:uid(),num:st.issues.length+1,title:'',cast:[],panels:[]};st.issues.push(x);cur=x.id;act(x)}
+else if(a==='open'){cur=b.dataset.id;act(iss())}
+else if(a==='back')cur=null;
+else if(a==='sb')sb=!sb;
+else if(a==='cast'){const is=iss(),id=b.dataset.id,i=is.cast.indexOf(id);i<0?is.cast.push(id):is.cast.splice(i,1);save()}
+else if(a==='allp')allp=!allp;
+else if(a==='genall'){genAll();return}
+else if(a==='scroll')scrollV=!scrollV;
+else if(a==='gen'){gen();return}
+else if(a==='ask'){ask();return}
+
+else if(a==='addp'){const is=iss();is.panels.push({id:uid(),size:'square',cam:'eye level',note:'',img:'',cast:[],bubbles:[]});save();sRender();return pSheet(is.panels.length-1)}
+sRender()});
+$('#studio').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&(e.target.classList.contains('pn')||e.target.classList.contains('card'))){e.preventDefault();e.target.click()}});
+$('#studio').addEventListener('input',e=>{if(e.target.id==='it'){iss().title=e.target.value;save()}else if(e.target.id==='isyn'){iss().syn=e.target.value;save()}else if(e.target.id==='story')storyTxt=e.target.value;else if(e.target.id==='askq')askTxt=e.target.value;});
+$('#studio').addEventListener('change',e=>{if(e.target.id==='sty'){st.style=e.target.value;save()}else if(e.target.id==='askm')askm=e.target.value;else if(e.target.id==='gsel')genre=e.target.value;else if(e.target.id==='bsel')beat=e.target.value});
+let storyTxt='',askTxt='',askm='Plot help',gmsg='',aout='',busy='',genre='Superhero',beat='Three acts',allp=false,scrollV=false;
+const GEN=['Superhero','Shonen action','Isekai','Romantasy','Dark fantasy','Mystery noir','Sci-fi','Horror','Slice of life','Comedy'],BEATS=['Free flow','Three acts','Hero\u2019s journey','Fight escalation','Cold open and reveal'];
+const AM=['Plot help','Cinematic suggestions','Fight choreography','Character history'];
+function pPrompt(p){const o=['Comic book panel, '+st.style+' style, '+p.cam+' camera angle, '+p.size+' panel shape.',p.note];p.cast.forEach(id=>{const c=st.chars.find(x=>x.id===id);if(c)o.push(c.name+': '+(c.visual||c.appearance||c.desc||'').slice(0,400))});o.push('No text, speech bubbles, or lettering in the image.');return o.filter(Boolean).join('\n')}
+function d2b(u){const p=u.split(','),m=/:(.*?);/.exec(p[0])[1],s=atob(p[1]),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return new Blob([a],{type:m})}
+async function derive(){const v=draft&&draft.versions[vi];if(!v||!v.img)return;const sample=await claude.use('sample');if(!sample){toast('Claude isn\u2019t available in this view.');return}
+toast('Reading the image...');
+try{const r=await sample('Write a concise visual reference sheet of the character in this image, for an AI image generator that must redraw them consistently. Use short labeled lines: Hair, Face, Skin tone, Build, Outfit (colors and materials), Accessories, Color palette, Distinguishing marks. Describe only what is visible. No story, no names.',{images:[d2b(v.img)],modelTier:'default'});if(!draft)return;draft.visual=r.text.trim();opn.visual=true;sheet();toast('Visual sheet filled in. Review and edit it.')}catch(e){toast(aiErr(e))}}
+function ctx(is){return 'Art style: '+st.style+'\nIssue '+is.num+(is.title?' ('+is.title+')':'')+'\nSynopsis: '+(is.syn||'none')+'\nCast:\n'+is.cast.map(id=>{const c=st.chars.find(x=>x.id===id);return c?'- '+c.name+' ('+c.role+', '+c.status+')'+(c.visual?'. Look: '+c.visual.slice(0,200):'')+(c.abilities?'. Powers: '+c.abilities.slice(0,300):''):''}).join('\n')+'\nWorld notes:\n'+st.notes.slice(0,15).map(n=>'- '+n.type+': '+n.name+(n.text?' - '+n.text.slice(0,150):'')).join('\n')}
+function aiErr(e){return e&&e.code==='not_granted'?'The app key was wrong or missing.':e&&e.code==='rate_limited'?'Too many requests. Try again in a bit.':(e&&e.message?e.message:'That didn\u2019t work. Try again with less text.')}
+async function gen(){const is=iss();if(!storyTxt.trim()){gmsg='Paste a story first.';return sRender()}
+const sample=await claude.use('sample');if(!sample){gmsg='Claude isn\u2019t available in this view.';return sRender()}
+busy='gen';gmsg='Thinking. This can take up to a minute.';sRender();
+try{const d=await sample.json('You are a comic storyboard artist. Genre: '+genre+'. Pacing: '+beat+'. Break the story into at most 10 panels, one beat per panel, keeping the order. Use wide panels for establishing shots and reveals, tall panels for falls or towering moments, close-ups for emotion, and end on a hook.\n\n'+ctx(is)+'\n\nStory:\n'+storyTxt+'\n\nReturn only valid JSON shaped like {panels:[{size, cam, note, cast, bubbles:[{type, text, speaker}]}]}. size is wide, square, or tall. cam is one of: '+CAMS.join(', ')+'. note describes what the panel shows in under 200 characters. cast lists character names, using the names above when they fit. type is speech, thought, caption, or sfx. text is a short line. speaker is a character name or an empty string.',{modelTier:'default'});
+const P=((d&&d.panels)||[]).slice(0,10);if(!P.length)throw 0;
+const find=n=>{const t=String(n||'').trim().toLowerCase();return st.chars.find(c=>c.name.toLowerCase()===t)};
+P.forEach(p=>{const ids=[];(p.cast||[]).forEach(n=>{let c=find(n);const nm=String(n||'').trim();if(!c&&nm){c=mk(nm,{origin:'auto',role:'background',desc:'Auto-created from a story.'});c.events.push({s:'active',i:st.issue});st.chars.push(c)}if(c){if(!ids.includes(c.id))ids.push(c.id);if(!is.cast.includes(c.id))is.cast.push(c.id)}});
+const bs=(p.bubbles||[]).slice(0,5).map((b,k)=>{const s=find(b.speaker),ty=BT.includes(b.type)?b.type:'speech';return {id:uid(),type:ty,text:String(b.text||'').slice(0,120),x:8+(k*10)%50,y:6+(k*16)%60,w:ty==='sfx'?35:40,sp:s&&ids.includes(s.id)?s.id:''}});
+is.panels.push({id:uid(),size:SIZES.includes(p.size)?p.size:'square',cam:CAMS.includes(p.cam)?p.cam:'eye level',note:String(p.note||'').slice(0,300),img:'',cast:ids,bubbles:bs})});
+save();gmsg='Added '+P.length+' panels. Turn on Storyboard to review the layout.'}catch(e){gmsg=aiErr(e)}
+busy='';sRender()}
+async function ask(){const is=iss();if(!askTxt.trim()){gmsg='Type a question first.';return sRender()}
+const sample=await claude.use('sample');if(!sample){gmsg='Claude isn\u2019t available in this view.';return sRender()}
+busy='ask';aout='Thinking...';gmsg='';sRender();
+try{const r=await sample('You are a comic co-writer and editor. Task: '+askm+'. Stay inside the established world and each character\u2019s powers and limits. Be concrete and brief, under 250 words.\n\n'+ctx(is)+'\n\nRequest:\n'+askTxt,{onText:({text})=>{aout=text;const o=$('#aout');if(o)o.textContent=text}});aout=r.text}catch(e){aout=e&&e.text?e.text:'';gmsg=aiErr(e)}
+busy='';sRender()}
+let artBusy=false,allBusy=false;
+function shrinkURL(u){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const s=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.72))};im.onerror=rej;im.src=u})}
+async function artFor(p){const refs=[];p.cast.forEach(id=>{const c=st.chars.find(x=>x.id===id);const im=c&&c.versions[0]&&c.versions[0].img;if(im&&refs.length<4)refs.push(im)});const d=await aiCall({action:'image',prompt:pPrompt(p),images:refs});return shrinkURL(d.image)}
+async function genArt(){if(!pd||artBusy)return;artBusy=true;pRender();try{pd.img=await artFor(pd)}catch(e){toast(e.message||'Image failed')}artBusy=false;if(pd)pRender()}
+async function genAll(){const is=iss();if(allBusy)return;const todo=is.panels.filter(p=>!p.img);if(!todo.length){toast('Every panel already has art.');return}allBusy=true;let err='';for(let i=0;i<todo.length;i++){gmsg='Drawing panel '+(i+1)+' of '+todo.length+'. Keep this tab open.';sRender();try{todo[i].img=await artFor(todo[i]);save()}catch(e){err=e.message||'Image failed';break}}gmsg=err||'Done. Turn off Storyboard to see the art.';allBusy=false;sRender()}
+function pSheet(i){pi=i;pd=JSON.parse(JSON.stringify(iss().panels[i]));armed2=false;pRender();$('#ov2').classList.add('on')}
+function pClose(){$('#ov2').classList.remove('on');pd=null;nd=null}
+function pv(){return `<div class='pv ${pd.size}'>${pd.img?`<img src='${pd.img}' alt='' style='width:100%;height:100%;object-fit:cover;display:block'>`:''}${pd.bubbles.map(bubble).join('')}</div>`}
+function pCommit(){const is=iss();pd.recipe={style:st.style,camera:pd.cam,size:pd.size,note:pd.note,cast:pd.cast.map(id=>{const c=st.chars.find(x=>x.id===id);return {id:id,look:c&&c.versions[0]?c.versions[0].id:''}})};is.panels[pi]=pd;save();pd=JSON.parse(JSON.stringify(pd))}
+function pSave(){pCommit();pClose();sRender();toast('Panel saved')}
+function pRender(){const is=iss(),p=pd;
+$('#sheet2').innerHTML=`<h2>Panel ${pi+1}</h2><div id='pvw'>${pv()}</div><div class='acts' style='margin-bottom:12px'><button class='btn pri' data-p='art'${artBusy?' disabled':''}>${artBusy?'Drawing...':'Generate art'}</button><button class='btn' data-p='img'>${p.img?'Replace art':'Add art'}</button>${p.img?`<button class='btn' data-p='noimg'>Remove art</button>`:''}</div><div class='two'><div class='row'><label for='p-size'>Size</label><select id='p-size' data-f='size'>${SIZES.map(s=>`<option${s===p.size?' selected':''}>${s}</option>`).join('')}</select></div><div class='row'><label for='p-cam'>Camera</label><select id='p-cam' data-f='cam'>${CAMS.map(s=>`<option${s===p.cam?' selected':''}>${s}</option>`).join('')}</select></div></div><div class='row'><label for='p-note'>Scene description</label><textarea id='p-note' data-f='note'>${esc(p.note)}</textarea></div><div class='row'><label>Who’s in this panel</label><div class='wrap'>${is.cast.map(id=>`<button class='chip${p.cast.includes(id)?' on':''}' data-p='pc' data-id='${id}'>${esc(cn(id))}</button>`).join('')||`<span class='mu'>Pick the issue cast first. Only cast members can appear.</span>`}</div></div><div class='row'><label>Bubbles</label>${p.bubbles.map((b,j)=>`<div class='bl'><div class='two'><select data-bf='type' data-j='${j}' aria-label='Bubble type'>${BT.map(t=>`<option${t===b.type?' selected':''}>${t}</option>`).join('')}</select><select data-bf='sp' data-j='${j}' aria-label='Speaker'><option value=''>No speaker</option>${p.cast.map(id=>`<option value='${id}'${id===b.sp?' selected':''}>${esc(cn(id))}</option>`).join('')}</select></div><input data-bf='text' data-j='${j}' value='${esc(b.text)}' aria-label='Bubble text'><input type='range' min='15' max='70' value='${b.w}' data-bf='w' data-j='${j}' aria-label='Bubble width'><button class='btn' data-p='rb' data-j='${j}'>Remove bubble</button></div>`).join('')}<div class='acts'><button class='btn' data-p='ab'>Add bubble</button><button class='btn' data-p='sfx'>Add SFX</button>${p.bubbles.length?`<button class='btn' data-p='cb'>Clear all bubbles</button>`:''}</div><p class='mu' style='font-size:13px'>Drag a bubble on the panel to move it.</p></div><div class='row'><label for='p-prompt'>Image prompt for this panel</label><textarea id='p-prompt' readonly>${esc(pPrompt(p))}</textarea></div><div class='acts'><button class='btn pri' data-p='save'>Save panel</button><button class='btn' data-p='up'>Move earlier</button><button class='btn' data-p='dn'>Move later</button><button class='btn dng' data-p='del'>${armed2?'Tap again to delete':'Delete'}</button><button class='btn' data-p='x'>Close</button></div>`}
+$('#sheet2').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b||!pd)return;const a=b.dataset.p,is=iss();if(a!=='del')armed2=false;
+if(a==='x')return pClose();
+if(a==='save')return pSave();
+if(a==='art')return genArt();
+if(a==='img')return $('#file2').click();
+if(a==='noimg')pd.img='';
+else if(a==='pc'){const id=b.dataset.id,i=pd.cast.indexOf(id);i<0?pd.cast.push(id):pd.cast.splice(i,1);pd.bubbles.forEach(x=>{if(x.sp&&!pd.cast.includes(x.sp))x.sp=''})}
+else if(a==='ab')pd.bubbles.push({id:uid(),type:'speech',text:'New line',x:10+(pd.bubbles.length*8)%50,y:8+(pd.bubbles.length*14)%60,w:40,sp:''});
+else if(a==='sfx'){const w=['BOOM','CRACK','THWIP','SKRRT','WHAM','KRAK'];pd.bubbles.push({id:uid(),type:'sfx',text:w[Math.random()*w.length|0],x:30,y:30,w:35,sp:''})}
+else if(a==='rb')pd.bubbles.splice(+b.dataset.j,1);
+else if(a==='cb')pd.bubbles=[];
+else if(a==='up'||a==='dn'){pCommit();const j=pi+(a==='up'?-1:1);if(j>=0&&j<is.panels.length){const t=is.panels[pi];is.panels[pi]=is.panels[j];is.panels[j]=t;pi=j;save();sRender()}}
+else if(a==='del'){if(!armed2){armed2=true;pRender();return}is.panels.splice(pi,1);save();pClose();sRender();return}
+pRender()});
+['input','change'].forEach(ev=>$('#sheet2').addEventListener(ev,e=>{if(!pd)return;const d=e.target.dataset;if(d.f){pd[d.f]=e.target.value;if(d.f==='size')$('#pvw').innerHTML=pv()}else if(d.bf){const b=pd.bubbles[+d.j];b[d.bf]=d.bf==='w'?+e.target.value:e.target.value;$('#pvw').innerHTML=pv()}}));
+$('#sheet2').addEventListener('pointerdown',e=>{const el=e.target.closest('.bb');if(!el||!pd)return;const b=pd.bubbles.find(x=>x.id===el.dataset.bid),r=el.parentElement.getBoundingClientRect();dg={b:b,el:el,r:r,dx:(e.clientX-r.left)/r.width*100-b.x,dy:(e.clientY-r.top)/r.height*100-b.y};el.setPointerCapture(e.pointerId)});
+$('#sheet2').addEventListener('pointermove',e=>{if(!dg)return;const q=dg;q.b.x=Math.max(0,Math.min(90,(e.clientX-q.r.left)/q.r.width*100-q.dx));q.b.y=Math.max(0,Math.min(90,(e.clientY-q.r.top)/q.r.height*100-q.dy));q.el.style.left=q.b.x+'%';q.el.style.top=q.b.y+'%'});
+$('#sheet2').addEventListener('pointerup',()=>{dg=null});
+$('#ov2').addEventListener('click',e=>{if(e.target.id==='ov2')pClose()});
+$('#file2').addEventListener('change',e=>{const f=e.target.files[0];if(!f||!pd)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);pd.img=c.toDataURL('image/jpeg',.72);pRender()};im.src=r.result};r.readAsDataURL(f);e.target.value=''});
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)view(b.dataset.v)});
+function init(){st.issues=st.issues||[];st.style=st.style||'Ink noir';st.rels=st.rels||[];st.notes=st.notes||[];const ac=st.issues.find(x=>x.id===st.act);if(ac){st.cast=ac.cast;st.issue='Issue '+ac.num}$('#issue').value=st.issue}
+function act(x){st.act=x.id;st.cast=x.cast;st.issue='Issue '+x.num;$('#issue').value=st.issue;save()}
+const RT=['ally','enemy','family','mentor','student','rival','romantic','teammate','employer'],NT=['location','organization','rule','event'];
+let wv='rel',nd=null,armed3=false,bkv='',relf={a:'',b:'',t:'ally'};
+function tl(){const g={};const add=(k,t)=>{(g[k]=g[k]||[]).push(t)};st.issues.forEach(x=>add('Issue '+x.num,(x.title||'Untitled')+' ('+x.panels.length+' panels)'));st.chars.forEach(c=>c.events.forEach(e=>add(e.i,c.name+' was marked '+e.s)));st.rels.forEach(r=>r.hist.forEach(h=>add(h.i,cn(r.a)+' and '+cn(r.b)+': '+h.k)));st.notes.filter(n=>n.type==='event').forEach(n=>add(n.when||'Undated',n.name));const ord=k=>{const m=/Issue (\d+)/.exec(k);return m?+m[1]:999};return Object.keys(g).sort((a,b)=>ord(a)-ord(b)||a.localeCompare(b)).map(k=>[k,g[k]])}
+function wRender(){const el=$('#world');const nav=`<div class='top'><h1>World</h1></div><div class='wrap' style='margin-top:12px'>${[['rel','Relationships'],['tl','Timeline'],['nt','Notes'],['bk','Backup']].map(x=>`<button class='chip${wv===x[0]?' on':''}' data-w='${x[0]}'>${x[1]}</button>`).join('')}</div>`;let b='';
+if(wv==='rel'){const opts=id=>st.chars.map(c=>`<option value='${c.id}'${c.id===id?' selected':''}>${esc(c.name)}</option>`).join('');b=`<div class='bl'><select id='ra' aria-label='First character'><option value=''>First character</option>${opts(relf.a)}</select><select id='rb' aria-label='Second character'><option value=''>Second character</option>${opts(relf.b)}</select><select id='rt' aria-label='Relationship'>${RT.map(t=>`<option${t===relf.t?' selected':''}>${t}</option>`).join('')}</select><button class='btn pri' data-w='addrel'>Add relationship</button></div>`+(st.rels.map(r=>`<div class='bl'><b>${esc(cn(r.a))} and ${esc(cn(r.b))}</b><span class='mu'>${r.hist.map(h=>esc(h.k)+' ('+esc(h.i)+')').join(', then ')}</span><select data-rc='${r.id}' aria-label='Change relationship'>${RT.map(t=>`<option${t===r.hist[r.hist.length-1].k?' selected':''}>${t}</option>`).join('')}</select><button class='btn' data-w='delrel' data-id='${r.id}'>Remove</button></div>`).join('')||`<p class='empty'>No relationships yet. Changing one later keeps its history.</p>`)}
+else if(wv==='tl'){b=tl().map(g=>`<div class='let'>${esc(g[0])}</div>${g[1].map(t=>`<div class='flag' style='border-color:var(--acc)'>${esc(t)}</div>`).join('')}`).join('')||`<p class='empty'>Nothing logged yet.</p>`}
+else if(wv==='nt'){const nb=NT.map(t=>{const L=st.notes.filter(n=>n.type===t);return L.length?`<div class='let'>${t}s</div>`+L.map(n=>`<div class='card' data-w='editnote' data-id='${n.id}' tabindex='0'><div class='inf'><b>${esc(n.name)}</b><div class='tags'><span class='mu'>${esc((n.text||'').slice(0,70))}</span></div></div></div>`).join(''):''}).join('');b=`<button class='btn pri' data-w='newnote'>New note</button>`+(nb||`<p class='empty'>No notes yet. Add locations, organizations, rules, and events.</p>`)}
+else{b=`<p class='mu'>Everything lives in this browser. Export to copy it out, and paste it back here to restore.</p><textarea id='bk' style='width:100%;min-height:160px;border:2px solid var(--line);border-radius:6px;background:var(--card);padding:8px'>${esc(bkv)}</textarea><div class='acts'><button class='btn' data-w='exp'>Export</button><button class='btn dng' data-w='imp'>${armed3?'Tap again to replace everything':'Import'}</button></div>`}
+el.innerHTML=nav+b}
+$('#world').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;const a=b.dataset.w;
+if(['rel','tl','nt','bk'].includes(a)){wv=a;armed3=false}
+else if(a==='addrel'){if(!relf.a||!relf.b||relf.a===relf.b){toast('Pick two different characters.');return}st.rels.push({id:uid(),a:relf.a,b:relf.b,hist:[{k:relf.t,i:st.issue}]});save()}
+else if(a==='delrel'){st.rels=st.rels.filter(x=>x.id!==b.dataset.id);save()}
+else if(a==='newnote'){nd={id:uid(),type:'location',name:'',when:'',text:'',isNew:true};armed3=false;return nRender()}
+else if(a==='editnote'){nd=Object.assign({},st.notes.find(x=>x.id===b.dataset.id));armed3=false;return nRender()}
+else if(a==='exp'){bkv=JSON.stringify(st)}
+else if(a==='imp'){if(!armed3){armed3=true}else{try{const d=JSON.parse(bkv);if(!Array.isArray(d.chars))throw 0;st=d;init();save();armed3=false;toast('Imported')}catch(x){toast('That backup couldn\u2019t be read.');armed3=false}}}
+wRender()});
+$('#world').addEventListener('change',e=>{const t=e.target;if(t.id==='ra')relf.a=t.value;else if(t.id==='rb')relf.b=t.value;else if(t.id==='rt')relf.t=t.value;else if(t.dataset.rc){const r=st.rels.find(x=>x.id===t.dataset.rc);if(r&&r.hist[r.hist.length-1].k!==t.value){r.hist.push({k:t.value,i:st.issue});save();wRender()}}});
+$('#world').addEventListener('input',e=>{if(e.target.id==='bk')bkv=e.target.value});
+$('#world').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('card')){e.preventDefault();e.target.click()}});
+function nRender(){const n=nd;$('#sheet2').innerHTML=`<h2>${n.isNew?'New note':'Edit note'}</h2><div class='row'><label for='n-type'>Type</label><select id='n-type' data-nf='type'>${NT.map(t=>`<option${t===n.type?' selected':''}>${t}</option>`).join('')}</select></div><div class='row'><label for='n-name'>Name</label><input id='n-name' data-nf='name' value='${esc(n.name)}'></div><div class='row'><label for='n-when'>Issue or date, for events</label><input id='n-when' data-nf='when' value='${esc(n.when||'')}' placeholder='Issue 3'></div><div class='row'><label for='n-text'>Details</label><textarea id='n-text' data-nf='text'>${esc(n.text||'')}</textarea></div><div class='acts'><button class='btn pri' data-n='save'>Save</button>${n.isNew?'':`<button class='btn dng' data-n='del'>${armed3?'Tap again to delete':'Delete'}</button>`}<button class='btn' data-n='x'>Close</button></div>`;$('#ov2').classList.add('on')}
+$('#sheet2').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b||!nd)return;const a=b.dataset.n;
+if(a==='x'){nd=null;$('#ov2').classList.remove('on');return}
+if(a==='save'){if(!nd.name.trim()){toast('Give it a name.');return}const n=Object.assign({},nd),was=n.isNew;delete n.isNew;if(was)st.notes.push(n);else st.notes[st.notes.findIndex(x=>x.id===n.id)]=n;save();nd=null;$('#ov2').classList.remove('on');wRender();return}
+if(a==='del'){if(!armed3){armed3=true;nRender();return}st.notes=st.notes.filter(x=>x.id!==nd.id);armed3=false;save();nd=null;$('#ov2').classList.remove('on');wRender()}});
+['input','change'].forEach(ev=>$('#sheet2').addEventListener(ev,e=>{const f=e.target.dataset.nf;if(nd&&f)nd[f]=e.target.value}));
+load();init();render();
+</script>
+</body>
+</html>
